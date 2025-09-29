@@ -1,0 +1,127 @@
+%YAML:1.0
+
+use_gpu: 0
+#common parameters
+output_path: "/root/ros_ws/catkin_ws/output"
+
+imu:
+    num: 1
+    topic: "/mavros/imu/data"
+    # ARTI-VIO parameters
+    acc_n: 1.27e-02
+    gyr_n: 1.16e-02
+    acc_w: 6.65e-04
+    gyr_w: 7.53e-04
+    g_norm: 9.8011
+
+    center_T_imu: !!opencv-matrix
+        rows: 4
+        cols: 4
+        dt: d
+        data: [ 1.0, 0.0,
+            0.0, -2.0e-02,
+            0.0, 1.0,
+            0.0, 0.0e-02,
+            0.0, 0.0,
+            1.0, 1.0e-02, 0.0, 0.0, 0.0, 1.0 ]
+
+cam_module:
+    num: 2
+    modules:
+      - cam_id: 0 # Corresponds to ARTI-VIO group 0
+        depth: 0
+        stereo: 1
+        image_width: 640
+        image_height: 480
+        image0_topic: "/cam_2/infra1/image_rect_raw"
+        image1_topic: "/cam_2/infra2/image_rect_raw"
+        cam0_calib: "group0_cam0_calib.yaml"
+        cam1_calib: "group0_cam1_calib.yaml"
+        td: 0.0
+        rolling_shutter: 0
+
+        imu_T_cam0: !!opencv-matrix
+            rows: 4
+            cols: 4
+            dt: d
+            data: [-2.2848672220245225e-02, -1.0401121437961236e-03,
+                   9.9973839395338837e-01, 6.1193481018860900e-02,
+                   -9.9973305147584757e-01, 3.4545286779454898e-03,
+                   -2.2844956082333667e-02, 1.8955218209318003e-02,
+                   -3.4298636361095869e-03, -9.9999349217799516e-01,
+                   -1.1187658808322620e-03, 6.4550746103818848e-02, 0., 0., 0., 1.]
+
+        imu_T_cam1: !!opencv-matrix
+            rows: 4
+            cols: 4
+            dt: d
+            data: [-2.3117813588518388e-02, -9.4713491875919598e-04,
+                   9.9973229898324889e-01, 5.8245526622957337e-02,
+                   -9.9972745838521704e-01, 3.2747910678578851e-03,
+                   -2.3114599154996140e-02, -3.1360942959224473e-02,
+                   -3.2520217589666056e-03, -9.9999418932257189e-01,
+                   -1.0225827945271604e-03, 6.4713957683089518e-02, 0., 0., 0., 1. ]
+
+      - cam_id: 1 # Corresponds to ARTI-VIO group 1
+        depth: 0
+        stereo: 1
+        image_width: 640
+        image_height: 480
+        image0_topic: "/cam_1/infra1/image_rect_raw"
+        image1_topic: "/cam_1/infra2/image_rect_raw"
+        cam0_calib: "group1_cam2_calib.yaml"
+        cam1_calib: "group1_cam3_calib.yaml"
+        td: 0.0
+        rolling_shutter: 0
+
+        imu_T_cam0: !!opencv-matrix
+            rows: 4
+            cols: 4
+            dt: d
+            data: [-9.9998910313379596e-01, -2.4636538356356480e-03,
+                   3.9653528777499024e-03, 7.7157191168494132e-03,
+                   -3.9535636901319024e-03, -4.7718276825916561e-03,
+                   -9.9998079931302486e-01, -5.9187432650053474e-02,
+                   2.4825285124228250e-03, -9.9998557993120396e-01,
+                   4.7620354722738290e-03, 6.5863995374601220e-02, 0., 0., 0., 1.]
+
+        imu_T_cam1: !!opencv-matrix
+            rows: 4
+            cols: 4
+            dt: d
+            data: [-9.9999209003389855e-01, -2.4252350755964388e-03,
+                   3.1524759259752809e-03, -4.2552563395780750e-02,
+                   -3.1402398117727818e-03, -5.0327023866061360e-03,
+                   -9.9998240524551862e-01, -5.8062706658215953e-02,
+                   2.4410578772970978e-03, -9.9998439494899927e-01,
+                   5.0250467583634606e-03, 6.5531056260880960e-02, 0., 0., 0., 1.  ]
+
+# Extrinsic parameter between IMU and Camera.
+estimate_extrinsic: 1   # 0: accurate extrinsic parameters from ARTI-VIO config
+
+# Multiple thread support
+multiple_thread: 0
+
+#feature traker paprameters
+max_cnt: 250            # max feature number in feature tracking
+min_dist: 40            # min distance between two features 
+freq: 15                # frequence (Hz) of publish tracking result. At least 10Hz for good estimation. If set 0, the frequence will be same as raw image 
+depth_min: 0.2
+depth_max: 9.0
+F_threshold: 1.0        # ransac threshold (pixel)
+show_track: 0           # publish tracking image as topic
+flow_back: 1            # perform forward and backward optical flow to improve feature tracking accuracy
+equalize: 1             # if image is too dark or light, trun on equalize to find enough features
+
+#optimization parameters
+max_solver_time: 0.06  # max solver itration time (s), to guarantee real time
+max_num_iterations: 12   # max solver itrations, to guarantee real time
+keyframe_parallax: 10.0 # keyframe selection threshold (pixel)
+
+#unsynchronization parameters
+estimate_td: 0                      # online estimate time offset between camera and imu
+
+#loop closure parameters
+load_previous_pose_graph: 0        # load and reuse previous pose graph; load from 'pose_graph_save_path'
+pose_graph_save_path: "/root/ros_ws/catkin_ws/output/pose_graph/" # save and load path
+save_image: 0                   # save image in pose graph for visualization prupose; you can close this function by setting 0 
